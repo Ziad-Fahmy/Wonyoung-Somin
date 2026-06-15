@@ -1,12 +1,13 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 
-import {Navbar} from "./components/Navbar";
+import { Navbar } from "./components/Navbar";
 import Hero from "./components/Hero";
 import Couple from "./components/Couple";
 import Events from "./components/Events";
 import MapSection from "./components/MapSection";
 import FloatingButtons from "./components/FloatingButtons";
 import Gallery from "./components/Gallery";
+import WaxSeal from "./components/WaxSeal";
 
 const BASE = "https://andersonchoi.github.io/wedding-card";
 
@@ -20,56 +21,20 @@ const GALLERY_IMAGES = [
   { src: `${BASE}/images/pic5.jpeg`, alt: "Couple photo 7" },
 ];
 
-
 const COMMENTS = [
-  { name: "Jiyoung Kim",  text: "Congratulations! Wishing you a lifetime of love and happiness. You two are perfect together!" },
-  { name: "Minjun Park",  text: "So happy for you both! May your marriage be filled with laughter, adventure, and endless love." },
-  { name: "Soyeon Choi",  text: "Congratulations on your wedding day! Wishing you joy and happiness always." },
+  {
+    name: "Jiyoung Kim",
+    text: "Congratulations! Wishing you a lifetime of love and happiness. You two are perfect together!",
+  },
+  {
+    name: "Minjun Park",
+    text: "So happy for you both! May your marriage be filled with laughter, adventure, and endless love.",
+  },
+  {
+    name: "Soyeon Choi",
+    text: "Congratulations on your wedding day! Wishing you joy and happiness always.",
+  },
 ];
-
-
-
-
-
-
-// ─── Gallery ─────────────────────────────────────────────────────────────────
-// function Gallery() {
-//   const [lightbox, setLightbox] = useState(null);
-
-//   return (
-//     <section id="gallery" className="section">
-//       <div className="container">
-//         <h2 className="section-title">Photo Gallery</h2>
-//         <div className="gallery-grid">
-//           {GALLERY_IMAGES.map((img, i) => (
-//             <div
-//               key={i}
-//               className="gallery-item"
-//               onClick={() => setLightbox(img)}
-//             >
-//               <img src={img.src} alt={img.alt} loading="lazy" />
-//             </div>
-//           ))}
-//         </div>
-//       </div>
-
-//       {lightbox && (
-//         <div className="lightbox-backdrop" onClick={() => setLightbox(null)}>
-//           <img
-//             src={lightbox.src}
-//             alt={lightbox.alt}
-//             onClick={(e) => e.stopPropagation()}
-//           />
-//           <button className="lightbox-close" onClick={() => setLightbox(null)}>
-//             ×
-//           </button>
-//         </div>
-//       )}
-//     </section>
-//   );
-// }
-
-
 
 // ─── Comments ────────────────────────────────────────────────────────────────
 function Comments() {
@@ -77,6 +42,7 @@ function Comments() {
     <section id="comments" className="section light">
       <div className="container">
         <h2 className="section-title">Congratulations</h2>
+
         <div className="comments-list">
           {COMMENTS.map((c, i) => (
             <div key={i} className="comment-item">
@@ -85,6 +51,7 @@ function Comments() {
             </div>
           ))}
         </div>
+
         <div className="comments-cta">
           <a
             href="https://github.com/AndersonChoi/wedding-card/blob/master/README.md"
@@ -100,20 +67,50 @@ function Comments() {
   );
 }
 
-
 // ─── App ─────────────────────────────────────────────────────────────────────
 export default function App() {
+  const [isOpened, setIsOpened] = useState(false);
+  const [showSeal, setShowSeal] = useState(true);
+
+  const handleOpen = () => {
+    setIsOpened(true);
+
+    // keep the seal mounted briefly so the closing animation can play
+    setTimeout(() => setShowSeal(false), 800);
+  };
+
+  const handlePlayMusic = () => {
+    // hook this up to your audio ref / FloatingButtons music toggle
+    // e.g. audioRef.current?.play();
+  };
+
+  // Lock scroll while the seal is showing
+  useEffect(() => {
+    document.body.style.overflow = showSeal ? "hidden" : "";
+
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [showSeal]);
+
   return (
     <>
+      {showSeal && (
+        <WaxSeal
+          onOpen={handleOpen}
+          onPlayMusic={handlePlayMusic}
+          isOpened={isOpened}
+        />
+      )}
+
       <Hero />
       <Navbar />
-      <Couple BASE={BASE}/>
-      <Events BASE={BASE}/>
-      <Gallery GALLERY_IMAGES={GALLERY_IMAGES}/>
-      {/* <Gifts /> */}
-      <MapSection BASE={BASE}/>
+      <Couple BASE={BASE} />
+      <Events BASE={BASE} />
+      <Gallery GALLERY_IMAGES={GALLERY_IMAGES} />
+      <MapSection BASE={BASE} />
       <Comments />
-      <FloatingButtons BASE={BASE}/>
+      <FloatingButtons BASE={BASE} />
     </>
   );
 }

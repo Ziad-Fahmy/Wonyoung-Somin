@@ -10,7 +10,7 @@ const FloatingButtons = ({ BASE }) => {
 
       audioRef.current.play().then(() => {
         setPlaying(true);
-      }).catch(() => {});
+      }).catch(() => { });
 
       document.removeEventListener("click", handleFirstClick);
     };
